@@ -4,18 +4,24 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v6
 
-      - name: Install Rust target
+      - name: Setup Rust
         run: |
           rustup update stable
           rustup target add wasm32-unknown-unknown
@@ -24,13 +30,33 @@ jobs:
         run: cargo install --locked trunk
 
       - name: Build Web
+        shell: bash
         run: |
-          trunk build --release \
-            --public-url "/${{ github.event.repository.name }}/"
+          if [[ "$GITHUB_REPOSITORY" == "$GITHUB_REPOSITORY_OWNER/$GITHUB_REPOSITORY_OWNER.github.io" ]]; then
+            trunk build --release --public-url "/"
+          else
+            REPO_NAME="${GITHUB_REPOSITORY#*/}"
+            trunk build --release --public-url "/${REPO_NAME}/"
+          fi
 
-      - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          branch: gh-pages
-          folder: dist
-          single-commit: true
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
