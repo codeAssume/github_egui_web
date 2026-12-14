@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Rust eframe Web</title>
+
+    <!-- Trunk 会自动处理 WASM 构建 -->
+    <link data-trunk rel="rust" data-wasm-opt="2">
+
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- eframe 要使用的画布 -->
+<canvas id="the_canvas_id"></canvas>
+
+</body>
+
+</html>

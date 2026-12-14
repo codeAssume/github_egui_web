@@ -4,5 +4,15 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-eframe = "0.38.0"
-egui = "0.38.0"
+eframe = { version = "0.38.0", features = ["persistence"] }
+log = "0.4"
+
+
+# macOS / Windows / Linux 桌面端依赖
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+env_logger = "0.11"
+
+# WebAssembly 专用依赖
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen-futures = "0.4.80"
+web-sys = "0.3.107"
