@@ -21,14 +21,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Rust
-        run: |
-          rustup update stable
-          rustup target add wasm32-unknown-unknown
+      # 不再执行 rustup update stable
+      - name: Install WASM target
+        run: rustup target add wasm32-unknown-unknown
 
+      # 缓存 Rust 依赖和编译产物
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+
+      # 缓存 Trunk，避免每次重新安装
       - name: Install Trunk
-        run: cargo install --locked trunk
+        uses: taiki-e/cache-cargo-install-action@v3
+        with:
+          tool: trunk
 
+      # 编译 Web
       - name: Build Web
         shell: bash
         run: |
@@ -39,6 +46,7 @@ jobs:
             trunk build --release --public-url "/${REPO_NAME}/"
           fi
 
+      # 上传网页构建产物
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -57,6 +65,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
