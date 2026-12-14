@@ -31,7 +31,7 @@ impl eframe::App for MyApp {
                 self.count += 1;
             }
 
-            ui.label(format!("点击次数：{}", self.count));
+            ui.label(format!("点击次数222：{}", self.count));
 
             ui.label(format!("Hello, {}", self.name));
         });
